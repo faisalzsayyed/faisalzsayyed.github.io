@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Faisal Zohad Sayyed portfolio</title>
+<meta name="claude:search" content="A personal engineering portfolio website for a propulsion and thermal-fluid modeling engineer. Visitors try a live rocket nozzle calculator, a quadcopter interception simulation and an uncertainty explorer, open detailed project pages with links to code, and read about experience and contact details. Dark graphite design with flame-orange accents and a cutaway rocket motor illustration, like a personal portfolio or online resume.">
+<meta name="description" content="Faisal Zohad Sayyed: M.Eng. Aerospace Engineering, Colorado State University. Propulsion, combustion and thermal-fluid modeling calibrated against test data.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f8,#101418);--panel:light-dark(#ffffff,#171d23);--ink:light-dark(#14191e,#e9edf1);--mute:light-dark(#56616c,#9aa6b2);--line:light-dark(#dde2e7,#2a333c);--fl:#ff5a36;--ox:light-dark(#1f6fd1,#6fb3ff);--st:light-dark(#7a8794,#8b98a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.08;margin:0}
+h2{font-size:clamp(28px,3.6vw,42px);margin-bottom:12px}h3{font-size:20px}
+a{color:var(--ox)}p{margin:0 0 12px}
+.band{padding-block:clamp(36px,5vw,80px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lead{color:var(--mute);max-width:68ch;font-size:17px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;font-weight:600;text-decoration:none;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn.pri{background:var(--fl);border-color:var(--fl);color:#fff}
+button{font:inherit}
+:focus-visible{outline:3px solid var(--ox);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;padding:10px max(5vw,16px);flex-wrap:wrap}
+nav b{font-family:"Space Grotesk",Inter,sans-serif;font-size:18px;margin-right:auto}
+nav .scroll{display:flex;gap:18px;overflow-x:auto}
+nav a{color:var(--mute);text-decoration:none;white-space:nowrap;font-weight:500;padding:8px 0}
+nav a:hover{color:var(--ink)}
+</style>
+<nav><div class="wrap"><b>Faisal Zohad Sayyed</b><div class="scroll"><a href="#about">About</a><a href="#nozzle">Nozzle tool</a><a href="#projects">Projects</a><a href="#demos">Demos</a><a href="#experience">Experience</a><a href="#contact">Contact</a></div></div></nav>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:center}
+.hero h1{font-size:clamp(36px,5.2vw,58px);margin-bottom:16px}
+.hero .role{color:var(--fl);font-weight:600;margin-bottom:14px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+.figs{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
+.figs div{font-size:14px;color:var(--mute)}.figs strong{display:block;font:700 26px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+#motor{width:100%;height:auto;display:block}
+#motor text{font:500 13px Inter,sans-serif;fill:var(--mute)}
+.plume{transform-origin:640px 175px;animation:flick 0.18s infinite alternate}
+@keyframes flick{to{transform:scaleX(.93) scaleY(1.04)}}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="band"><div class="wrap hero">
+<div>
+<p class="role">Aerospace &amp; mechanical engineering · Propulsion · Thermal-fluids</p>
+<h1>I build models that have to agree with the test stand.</h1>
+<p class="lead">M.Eng. in Aerospace Engineering from Colorado State University (Dec 2026). I model rocket nozzles, combustors and energy systems in MATLAB, Simulink and Python, calibrate them against real test data, and put honest uncertainty bounds on what they predict.</p>
+<div class="cta"><a class="btn pri" href="#nozzle">Try the nozzle calculator</a><a class="btn" href="resume.pdf">Résumé (PDF)</a><a class="btn" href="https://www.linkedin.com/in/faisalzsayyed/">LinkedIn</a></div>
+<div class="figs"><div><strong>R² 0.944</strong>nozzle model vs NASA data</div><div><strong>4 of 4</strong>targets intercepted, GN&amp;C</div><div><strong>≈266 m/s</strong>ΔV per satellite, STK</div></div>
+</div>
+<svg id="motor" viewBox="0 0 760 330" role="img" aria-label="Cutaway drawing of a rocket motor firing on a test stand">
+<defs>
+<linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d2da"/><stop offset=".45" stop-color="#8994a0"/><stop offset="1" stop-color="#4a545e"/></linearGradient>
+<linearGradient id="grain" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a3530"/><stop offset="1" stop-color="#1f1c19"/></linearGradient>
+<linearGradient id="port" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#6fb3ff"/><stop offset=".5" stop-color="#ffb25a"/><stop offset="1" stop-color="#ff5a36"/></linearGradient>
+<linearGradient id="flame" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff1d6"/><stop offset=".25" stop-color="#ff9a3c"/><stop offset=".7" stop-color="#ff5a36" stop-opacity=".7"/><stop offset="1" stop-color="#ff5a36" stop-opacity="0"/></linearGradient>
+<linearGradient id="graph" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5b5f64"/><stop offset="1" stop-color="#2b2e31"/></linearGradient>
+</defs>
+<rect x="20" y="262" width="720" height="14" rx="3" fill="var(--st)" opacity=".5"/>
+<rect x="70" y="236" width="14" height="30" fill="var(--st)" opacity=".7"/><rect x="430" y="236" width="14" height="30" fill="var(--st)" opacity=".7"/>
+<ellipse cx="330" cy="292" rx="300" ry="10" fill="#000" opacity=".18"/>
+<path d="M20 175 H60" stroke="var(--ox)" stroke-width="8" stroke-linecap="round"/>
+<rect x="58" y="128" width="58" height="94" rx="6" fill="url(#steel)"/>
+<rect x="112" y="120" width="420" height="110" rx="10" fill="url(#steel)"/>
+<rect x="124" y="132" width="396" height="86" rx="4" fill="#d9c9a3" opacity=".55"/>
+<rect x="130" y="138" width="384" height="74" fill="url(#grain)"/>
+<rect x="130" y="160" width="384" height="30" fill="url(#port)" opacity=".9"/>
+<path d="M514 138 L556 156 L590 140 L590 210 L556 194 L514 212 Z" fill="url(#graph)"/>
+<path d="M514 160 L556 168 L590 150 L590 200 L556 182 L514 190 Z" fill="#ff9a3c" opacity=".85"/>
+<g class="plume"><path d="M590 150 C640 138 690 150 750 168 C690 186 640 210 590 200 Z" fill="url(#flame)"/><path d="M590 162 C620 158 650 165 690 175 C650 185 620 192 590 188 Z" fill="#fff6e8" opacity=".75"/></g>
+<rect x="112" y="120" width="420" height="10" rx="5" fill="#fff" opacity=".25"/>
+<line x1="38" y1="175" x2="38" y2="88" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="18" y="80">oxidizer in</text>
+<line x1="300" y1="146" x2="300" y2="92" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="246" y="84">combustion chamber</text>
+<line x1="420" y1="175" x2="420" y2="316" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="430" y="318">flame zone</text>
+<line x1="556" y1="140" x2="556" y2="92" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="500" y="84">converging-diverging nozzle</text>
+<line x1="180" y1="230" x2="180" y2="316" stroke="var(--mute)" stroke-dasharray="3 3"/><text x="190" y="318">motor case</text>
+</svg>
+</div></header>
+
+<style>
+#about{background:var(--panel);border-block:1px solid var(--line)}
+.ab{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:clamp(24px,4vw,56px);align-items:center}
+.photo{aspect-ratio:1;border-radius:50%;max-width:260px;width:100%;background:linear-gradient(140deg,var(--fl),#7a2a18);display:grid;place-items:center;color:#fff;font:700 clamp(48px,7vw,84px) "Space Grotesk",Inter,sans-serif;overflow:hidden}
+.photo{position:relative}.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 30%;z-index:1}
+.ab ul{padding-left:18px;margin:0}.ab li{margin-bottom:6px}
+@media(max-width:760px){.ab{grid-template-columns:minmax(0,1fr)}.photo{max-width:180px}}
+</style>
+<section id="about" class="band"><div class="wrap ab">
+<div class="photo" id="photo"><img src="https://avatars.githubusercontent.com/faisalzsayyed?s=460" alt="Faisal Zohad Sayyed" width="260" height="260" onerror="this.remove();this.parentNode&&0" referrerpolicy="no-referrer"><span>FZS</span></div>
+<div>
+<h2>Engineer first, modeler by habit.</h2>
+<p class="lead">I studied aeronautical engineering at the Institute of Aeronautical Engineering in Hyderabad, worked on rocket nozzle hardware and CFD at Omspace Rocket &amp; Exploration, and came to Colorado State for a master's in aerospace engineering focused on propulsion and combustion. What I enjoy most is the moment a model meets real data: finding out where it holds, where it breaks, and why.</p>
+<ul>
+<li><b>Looking for:</b> full-time aerospace and mechanical engineering roles in propulsion, thermal-fluids, design, simulation and test.</li>
+<li><b>Strongest at:</b> physics-based models in MATLAB, Simulink and Python, calibration against test data, and uncertainty quantification.</li>
+<li><b>Also:</b> CAD and GD&amp;T (I taught SolidWorks to 30+ students), CFD in ANSYS Fluent, and GN&amp;C design.</li>
+</ul>
+</div>
+</div></section>
+
+<style>
+.nz{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(20px,3vw,40px);margin-top:24px}
+.inputs{display:grid;gap:12px}
+.inputs label{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+.inputs .row{display:flex;gap:10px;align-items:center}
+.inputs input[type=range]{flex:1;accent-color:var(--fl);min-height:32px}
+.inputs input[type=number]{width:96px;font-size:16px;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.out{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.out div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;color:var(--mute)}
+.out strong{display:block;font:700 28px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+#nsvg{width:100%;height:200px;display:block;margin:14px 0}
+#regime{font-weight:600}
+.small{font-size:13px;color:var(--mute)}
+#reset{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;justify-self:start}
+@media(max-width:900px){.nz{grid-template-columns:minmax(0,1fr)}.out{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="nozzle" class="band"><div class="wrap">
+<h2>See over- and under-expansion change thrust as you size the nozzle.</h2>
+<p class="lead">A live version of the ideal 1-D nozzle relations I use in my nozzle performance modeling, opened on a small lab-scale motor. Change throat size, expansion ratio and ambient pressure to see thrust, Isp and the flow regime update.</p>
+<div class="nz">
+<div class="inputs" id="nin"></div>
+<div>
+<svg id="nsvg" aria-label="Nozzle contour scaled to the chosen throat and exit"></svg>
+<div class="out">
+<div><strong id="oF">–</strong>thrust (lbf)</div>
+<div><strong id="oI">–</strong>Isp (s)</div>
+<div><strong id="oCF">–</strong>thrust coefficient</div>
+<div><strong id="oM">–</strong>exit Mach</div>
+<div><strong id="oPe">–</strong>exit pressure (psia)</div>
+<div><strong id="oMd">–</strong>total mass flow (lb/s)</div>
+</div>
+<p id="regime" style="margin-top:14px"></p>
+<p class="small">Assumes frozen, isentropic, 1-D flow with no losses. The c* default is an approximate value, not a measured one.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+#projects{background:var(--panel);border-block:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px;margin-top:24px}
+.p{border:1px solid var(--line);border-radius:12px;padding:20px;background:var(--bg);display:flex;flex-direction:column;gap:8px}
+.p .k{font:700 30px "Space Grotesk",Inter,sans-serif;color:var(--fl)}
+.p .kl{font-size:13px;color:var(--mute);margin-top:-6px}
+.p .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;padding-top:6px}
+.p .tags span{font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.p .when{font-size:13px;color:var(--mute)}
+.p .more{align-self:flex-start;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--fl);background:transparent;color:var(--fl);font-weight:600;cursor:pointer;margin-top:4px}
+.p .code{font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<section id="projects" class="band"><div class="wrap">
+<h2>Graduate projects</h2>
+<p class="lead">Each one pairs a physics model with data, a requirement or a sensitivity study, so the result can be checked.</p>
+<div class="pgrid" id="plist"></div>
+</div></section>
+
+
+<style>
+.demo{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:clamp(20px,3vw,36px);margin-top:20px;padding-bottom:clamp(28px,4vw,48px)}
+.demo+.demo{border-top:1px solid var(--line);padding-top:clamp(28px,4vw,48px)}
+.stage{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:12px}
+.stage:has(#qc){display:flex}#qc{width:100%;height:auto;min-height:420px;flex:1;display:block}
+.ctl{display:grid;gap:12px;align-content:start}
+.tg{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:500}
+.tg input{width:22px;height:22px;accent-color:var(--fl)}
+.ctl button{min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--fl);color:#fff;font-weight:600;cursor:pointer}
+.res{display:grid;gap:6px;font-size:15px}
+.res div{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;background:var(--panel);border:1px solid var(--line)}
+.ok{color:#1f9d55;font-weight:700}.bad{color:var(--fl);font-weight:700}
+.hist{display:flex;align-items:flex-end;gap:2px;height:200px;border-bottom:1px solid var(--line)}
+.hist span{flex:1;background:var(--ox);border-radius:2px 2px 0 0;min-width:0}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:4px}
+.ufig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.ufig div{font-size:13px;color:var(--mute)}.ufig strong{display:block;font:700 22px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
+.bars{display:grid;gap:8px;margin-top:16px}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}
+.bars i{display:block;height:14px;border-radius:7px;background:var(--fl)}
+.bars i.f{background:var(--st)}
+.sl label{display:grid;gap:2px;font-size:14px;color:var(--mute)}
+.sl input{accent-color:var(--fl);min-height:32px;width:100%}
+@media(max-width:900px){.demo{grid-template-columns:minmax(0,1fr)}#qc{height:340px}.ufig{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section id="demos" class="band"><div class="wrap">
+<h2>Two of my projects, running live in your browser.</h2>
+<p class="lead">Simplified versions of the real work, small enough to play with. Change the settings and press run.</p>
+
+<div class="demo">
+<div class="stage"><canvas id="qc" aria-label="Top-down view of a quadcopter chasing four moving targets"></canvas></div>
+<div class="ctl">
+<h3>Quadcopter interception</h3>
+<p class="small">A 2-D point-mass version of my GN&amp;C project: GPS/IMU complementary filter, PD guidance, four moving targets, 10 m capture radius. Targets are illustrative.</p>
+<label class="tg"><input type="checkbox" id="qnoise" checked> Noisy, biased sensors</label>
+<label class="tg"><input type="checkbox" id="qcomp"> Compensate sensor bias</label>
+<button id="qrun">Run mission</button>
+<div class="res" id="qres"></div>
+<p class="small" id="qnote"></p>
+</div>
+</div>
+
+<div class="demo">
+<div class="stage">
+<h3 style="margin:4px 0 10px">Predicted grid life, <span id="un">1,000</span> Latin Hypercube samples</h3>
+<div class="hist" id="uh"></div><div class="axis"><span id="ulo"></span><span>grid service life (hours)</span><span id="uhi"></span></div>
+<div class="ufig"><div><strong id="um">–</strong>mean life (hr)</div><div><strong id="ucv">–</strong>coefficient of variation</div><div><strong id="u5">–</strong>P05 (hr)</div><div><strong id="u95">–</strong>P95 (hr)</div></div>
+<div class="bars" id="ub"></div>
+</div>
+<div class="ctl sl">
+<h3>Ion source uncertainty explorer</h3>
+<p class="small">The grid-erosion chain from my independent study: service life scales with wall temperature and inversely with chamber pressure, CEX cross-section and sputter coefficient. Set each input's uncertainty and see which one drives the spread.</p>
+<label for="w0"><span>Chamber pressure (facility) ±<b id="v0"></b>%</span><input type="range" id="w0" min="0" max="30" step="1" value="10"></label>
+<label for="w1"><span>Wall temperature (facility) ±<b id="v1"></b>%</span><input type="range" id="w1" min="0" max="30" step="1" value="5"></label>
+<label for="w2"><span>CEX cross-section (physics) ±<b id="v2"></b>%</span><input type="range" id="w2" min="0" max="40" step="1" value="15"></label>
+<label for="w3"><span>Sputter coefficient C₁ (physics) ±<b id="v3"></b>%</span><input type="range" id="w3" min="0" max="40" step="1" value="24"></label>
+<p class="small">Opens on the bounds from the study, which reproduce its 17.6% spread. Try tightening chamber-pressure calibration to ±2%: the facility share nearly vanishes, but the physics inputs still dominate.</p>
+</div>
+</div>
+</div></section>
+
+<style>
+.xp{display:grid;gap:0;margin-top:20px}
+.x{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,9fr);gap:20px;padding:20px 0;border-top:1px solid var(--line)}
+.x .when{color:var(--mute);font-size:14px}
+.x h3{margin-bottom:6px}
+.skills{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-top:28px}
+.skills div{font-size:15px}.skills b{display:block;font-family:"Space Grotesk",Inter,sans-serif;font-size:17px;margin-bottom:4px}
+@media(max-width:700px){.x{grid-template-columns:minmax(0,1fr);gap:4px}}
+</style>
+<section id="experience" class="band"><div class="wrap">
+<h2>Experience</h2>
+<div class="xp" id="xlist"></div>
+<div class="skills" id="slist"></div>
+</div></section>
+
+<style>
+#contact{background:var(--fl);color:#fff}
+#contact h2{color:#fff}#contact p{color:#fff;opacity:.92;max-width:62ch}
+#contact .cta a{background:#fff;color:#14191e;border-color:#fff}
+#contact .addr{font-weight:600;margin-top:16px}
+footer{padding:20px max(5vw,16px);color:var(--mute);font-size:13px}
+</style>
+<section id="contact" class="band"><div class="wrap">
+<h2>Looking for full-time aerospace and mechanical engineering roles.</h2>
+<p>Propulsion, thermal-fluids, mechanical design, simulation and test. Based in Fort Collins, Colorado, and open to relocation. The fastest way to reach me is email or LinkedIn.</p>
+<div class="cta"><a class="btn" href="mailto:faisalsyed737@gmail.com">Email me</a><a class="btn" href="https://www.linkedin.com/in/faisalzsayyed/">LinkedIn</a><a class="btn" href="https://github.com/faisalzsayyed">GitHub</a><a class="btn" href="resume.pdf">Résumé (PDF)</a></div>
+<p class="addr">faisalsyed737@gmail.com</p>
+</div></section>
+
+<style>
+#detail{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
+#detail.on{display:block}
+#detail .top{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--line);z-index:1}
+#detail .top .wrap{display:flex;align-items:center;gap:12px;padding:10px max(5vw,16px)}
+#detail .top b{margin-right:auto;font-family:"Space Grotesk",Inter,sans-serif}
+#detail .top button{min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;font-weight:600}
+.dg{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,48px);margin-top:20px}
+.dg h3{margin:18px 0 8px}.dg ul{padding-left:18px;margin:0}.dg li{margin-bottom:6px}
+.kf{display:flex;gap:28px;flex-wrap:wrap;margin:18px 0}.kf div{font-size:14px;color:var(--mute)}.kf strong{display:block;font:700 30px "Space Grotesk",Inter,sans-serif;color:var(--fl)}
+.fig{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--panel)}
+.fig .bars div{grid-template-columns:8em minmax(0,1fr) 5em}
+.steps{display:grid;gap:8px}.steps div{display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:10px;align-items:start;font-size:15px}.steps span{display:grid;place-items:center;width:2.2em;height:2.2em;border-radius:50%;background:var(--fl);color:#fff;font-weight:700}
+@media(max-width:860px){.dg{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="detail" role="dialog" aria-modal="true" aria-labelledby="dt"><div class="top"><div class="wrap"><b>Faisal Zohad Sayyed</b><button id="dclose">← Back to projects</button></div></div><div class="band"><div class="wrap" id="dbody"></div></div></div>
+<footer><div class="wrap">© 2026 Faisal Zohad Sayyed.</div></footer>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const css=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return c};
+
+/* ---------- projects, experience, skills ---------- */
+const P=[
+{id:'nozzle',t:'1-D rocket nozzle model: calibration, validation and uncertainty bounds',w:'Nov–Dec 2025',k:'R² 0.944',kl:'on held-out NASA cold-gas test points',d:'Built a quasi-steady compressible-flow nozzle model, calibrated a ridge-regularized discrepancy term against NASA micronozzle data (N₂, He), and propagated uncertainty with 10,000-sample Latin Hypercube Sampling.',g:['MATLAB','VVUQ','Compressible flow'],r:'rocket-nozzle-vvuq'},
+{id:'quad',t:'Quadcopter guidance, navigation and control',w:'May 2026',k:'4 of 4',kl:'moving targets intercepted within 10 m',d:'Designed a GPS/IMU complementary-filter estimator, PD guidance law and inner/outer-loop attitude control for a 6-DOF Simulink plant. Fixed a failed noisy-sensor run by compensating sensor bias: 157 s ideal, 307 s with noise, against a 1,000 s limit.',g:['MATLAB/Simulink','Sensor fusion','Controls'],r:'quadcopter-gnc-target-interception'},
+{id:'ion',t:'Stochastic uncertainty analysis of ion source component life',w:'Apr 2026',k:'13% vs 86%',kl:'variance from test facility vs model inputs',d:'Ran 1,000-sample Latin Hypercube and 10,240-run Sobol analyses on a physics-based grid erosion model to separate vacuum-facility effects from physics uncertainty.',g:['Python','Sobol','Electric propulsion'],r:'ion-source-grid-erosion-vvuq'},
+{id:'h2',t:'Transient model and optimal control of a hydrogen-electric propulsion system',w:'Nov–Dec 2025',k:'−20%',kl:'peak battery current (84 A to 66 A)',d:'Modeled PEM fuel cell and battery dynamics as a 3-state stiff ODE system and solved the power split with direct trapezoidal collocation, holding minimum state of charge at 0.555 versus 0.135 for a heuristic.',g:['MATLAB','Optimal control','ode15s'],r:'h2-electric-propulsion-optimizer'},
+{id:'nox',t:'NOₓ formation in a lean premixed methane-air combustor',w:'Apr–May 2025',k:'φ 0.7–0.8',kl:'where NO formation peaked',d:'Built a 5-stage perfectly-stirred-reactor network at 800 K and 20 bar with GRI-Mech 3.0 and automated sweeps of equivalence ratio and residence time.',g:['Python','Cantera','Combustion'],r:'NOx-combustion-modeling'},
+{id:'valk',t:'Valkyrie-4 LEO constellation deployment',w:'Nov–Dec 2025',k:'≈266 m/s',kl:'ΔV per spacecraft',d:'Designed a single-launch deployment and in-plane phasing of four imaging satellites to an 800 km orbit in STK Astrogator, validated with differential-corrector targeting.',g:['STK','Orbital mechanics','Mission design'],r:'valkyrie-4-leo-constellation'}
+];
+$('plist').innerHTML=P.map(p=>`<article class="p"><span class="when">${p.w}</span><h3>${p.t}</h3><span class="k">${p.k}</span><span class="kl">${p.kl}</span><p>${p.d}</p><div class="tags">${p.g.map(x=>`<span>${x}</span>`).join('')}</div><button class="more" data-id="${p.id}">Project details</button>${p.r?`<a class="code" href="https://github.com/faisalzsayyed/${p.r}">View code on GitHub →</a>`:''}</article>`).join('');
+
+const X=[
+{w:'Sep 2022 – Mar 2023',t:'Aerospace Engineering Intern, Omspace Rocket & Exploration',l:'Ahmedabad, India',d:'Designed reusable electric rocket nozzle components in CATIA and ran CFD in ANSYS Fluent and ICEM CFD across multiple nozzle geometries, documenting results that guided each design revision.'},
+{w:'Feb 2025 – Jun 2025',t:'Graduate Teaching Assistant, SolidWorks and Mechanical Design',l:'Colorado State University',d:'Led weekly SolidWorks and GD&T labs for 30+ undergraduates and reviewed their CAD models and drawings.'},
+{w:'Nov – Dec 2021',t:'Aeronautical Engineering Intern, Ziegler Aerospace',l:'Hyderabad, India',d:'Updated aircraft component records and drawings in AutoCAD and CATIA in response to engineering change orders.'},
+{w:'2025 – Dec 2026',t:'M.Eng. in Aerospace Engineering, Colorado State University',l:'Fort Collins, Colorado',d:'Coursework in chemical rocket propulsion, combustion, advanced fluid mechanics, GN&C, orbital mechanics, broad beam ion sources, and simulation modeling and experimentation.'}
+];
+$('xlist').innerHTML=X.map(x=>`<div class="x"><div class="when">${x.w}</div><div><h3>${x.t}</h3><p class="small">${x.l}</p><p>${x.d}</p></div></div>`).join('');
+
+const S=[['Modeling & simulation','MATLAB, Simulink, Python (NumPy, SciPy), stiff ODEs, optimal control'],['Fluids & combustion','ANSYS Fluent, ICEM CFD, Cantera, NASA CEA, XFLR5'],['Test & data','Hot-fire testing, LabVIEW data review, model-to-test correlation, uncertainty quantification'],['Design','SolidWorks, CATIA, AutoCAD, GD&T']];
+$('slist').innerHTML=S.map(s=>`<div><b>${s[0]}</b>${s[1]}</div>`).join('');
+
+/* ---------- nozzle calculator ---------- */
+const D={pc:134,dt:0.25,eps:3.84,pa:12.3,g:1.2,cs:1750};
+const F=[['pc','Chamber pressure (psia)',30,500,1],['dt','Throat diameter (in)',0.1,1,0.01],['eps','Area ratio Ae/At',1.5,40,0.01],['pa','Ambient pressure (psia)',0,14.7,0.1],['g','Ratio of specific heats γ',1.1,1.4,0.01],['cs','c* (m/s)',1000,2500,10]];
+$('nin').innerHTML=F.map(f=>`<label for="n_${f[0]}">${f[1]}<span class="row"><input type="range" id="r_${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${D[f[0]]}" aria-label="${f[1]}"><input type="number" id="n_${f[0]}" min="${f[2]}" max="${f[3]}" step="${f[4]}" value="${D[f[0]]}"></span></label>`).join('')+'<button id="reset">Reset to defaults</button>';
+function val(k){return parseFloat($('n_'+k).value)}
+function calc(){
+ const pc=val('pc'),dt=val('dt'),eps=val('eps'),pa=val('pa'),g=val('g'),cs=val('cs');
+ if(!(pc>0&&dt>0&&eps>1&&g>1&&cs>0))return;
+ const ar=M=>(1/M)*((2/(g+1))*(1+(g-1)/2*M*M))**((g+1)/(2*(g-1)));
+ let lo=1.0001,hi=30;for(let i=0;i<80;i++){const m=(lo+hi)/2;if(ar(m)<eps)lo=m;else hi=m}
+ const M=lo,pr=(1+(g-1)/2*M*M)**(-g/(g-1)),pe=pr*pc;
+ const cfm=Math.sqrt(2*g*g/(g-1)*(2/(g+1))**((g+1)/(g-1))*(1-pr**((g-1)/g)));
+ const cf=cfm+(pe-pa)/pc*eps,At=Math.PI*dt*dt/4,Fth=cf*pc*At,isp=cf*cs/9.80665;
+ const md=pc*At/(cs*3.28084)*32.174;
+ $('oF').textContent=Fth.toFixed(2);$('oI').textContent=isp.toFixed(0);$('oCF').textContent=cf.toFixed(3);$('oM').textContent=M.toFixed(2);$('oPe').textContent=pe.toFixed(1);$('oMd').textContent=md.toFixed(4);
+ const r=pe/pa;$('regime').textContent=pa===0?'Vacuum: the nozzle is always under-expanded, so more area ratio keeps adding thrust.':Math.abs(r-1)<0.05?'Near-optimal expansion: exit pressure matches ambient.':r<1?(r<0.4?'Strongly over-expanded: flow separation inside the nozzle is likely, so real thrust would differ from this ideal value.':'Over-expanded: exit pressure is below ambient, so a smaller area ratio would give more thrust here.'):'Under-expanded: exit pressure is above ambient, so a larger area ratio would recover more thrust.';
+ drawNoz(dt,eps,r);
+}
+function drawNoz(dt,eps,r){const s=$('nsvg'),W=s.clientWidth,H=s.clientHeight,cy=H/2,de=dt*Math.sqrt(eps),sc=Math.min((H*0.42)/(Math.max(de,0.6)/2*2.2),220);
+ const rc=0.6*sc*1.1,rt=dt/2*sc,re=de/2*sc,x0=W*0.18,xt=W*0.42,xe=Math.min(W-10,xt+Math.max(60,(re-rt)/Math.tan(15*Math.PI/180)));
+ const up=`M10 ${cy-rc} L${x0} ${cy-rc} C${xt-30} ${cy-rc} ${xt-20} ${cy-rt} ${xt} ${cy-rt} L${xe} ${cy-re}`,dn=`M10 ${cy+rc} L${x0} ${cy+rc} C${xt-30} ${cy+rc} ${xt-20} ${cy+rt} ${xt} ${cy+rt} L${xe} ${cy+re}`;
+ const plumeLen=Math.min(W-xe-4,120),spread=r>1?re*1.4:re*0.7;
+ s.innerHTML=`<path d="M${xe} ${cy-re} Q${xe+plumeLen*0.5} ${cy-spread} ${xe+plumeLen} ${cy} Q${xe+plumeLen*0.5} ${cy+spread} ${xe} ${cy+re} Z" fill="${css('--fl')}" opacity=".35"/><path d="${up} L${xe} ${cy+re} L${xt} ${cy+rt} C${xt-20} ${cy+rt} ${xt-30} ${cy+rc} ${x0} ${cy+rc} L10 ${cy+rc} Z" fill="${css('--ox')}" opacity=".12"/><path d="${up}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><path d="${dn}" fill="none" stroke="${css('--ink')}" stroke-width="2"/><text x="${xt}" y="${cy+rt+18}" text-anchor="middle" font-size="12" fill="${css('--mute')}">throat ${dt.toFixed(2)} in</text><text x="${xe}" y="${cy-re-8}" text-anchor="end" font-size="12" fill="${css('--mute')}">exit ${(dt*Math.sqrt(eps)).toFixed(2)} in</text>`}
+F.forEach(f=>{const r=$('r_'+f[0]),n=$('n_'+f[0]);r.addEventListener('input',()=>{n.value=r.value;calc()});n.addEventListener('input',()=>{r.value=n.value;calc()})});
+$('reset').addEventListener('click',()=>{F.forEach(f=>{$('r_'+f[0]).value=D[f[0]];$('n_'+f[0]).value=D[f[0]]});calc()});
+const ro2=new ResizeObserver(calc);ro2.observe($('nsvg'));
+calc();
+
+/* ---------- project detail views ---------- */
+const bars=(rows,max,unit)=>`<div class="bars">${rows.map(r=>`<div><span>${r[0]}</span><i class="${r[2]||''}" style="width:${Math.max(2,r[1]/max*100)}%"></i><span>${r[1]}${unit}</span></div>`).join('')}</div>`;
+const steps=a=>`<div class="steps">${a.map((x,i)=>`<div><span>${i+1}</span><div>${x}</div></div>`).join('')}</div>`;
+const DET={
+nozzle:{q:'Can a simple 1-D nozzle model be trusted against real micronozzle test data, and how much?',m:['Built a quasi-steady, 1-D isentropic compressible-flow model for thrust coefficient and thrust.','Split NASA micronozzle cold-gas data (N₂ and He, 15 nozzle groups) into calibration and validation sets.','Calibrated a ridge-regularized log-ratio discrepancy term, then propagated model-form uncertainty with 10,000-sample Latin Hypercube Sampling.','Ranked the inputs driving prediction error with Spearman rank sensitivity.'],k:[['R² 0.944','held-out validation'],['RMSE 0.049','representative group'],['10,000','LHS samples']],f:steps(['1-D isentropic baseline model','Calibration / validation split of NASA data','Ridge-regularized discrepancy model','LHS uncertainty propagation','Spearman sensitivity ranking']),fl:'The VVUQ pipeline, in order',l:'A model that matches calibration data is not validated until it predicts points it has never seen, with an honest error band.'},
+quad:{q:'Can a quadcopter using only GPS and IMU data intercept four moving targets, in order, in under 1,000 seconds?',m:['GPS-aided inertial complementary filter for position and velocity, with gyro-integrated attitude.','PD guidance law on relative position and velocity, propagating each moving target every step and switching after each 10 m capture.','Outer loop maps commanded acceleration to saturated roll and pitch; inner PD loop produces torques; thrust from desired vertical acceleration.'],k:[['4 of 4','targets intercepted'],['157 s','ideal sensors'],['307 s','noisy, biased sensors']],f:bars([['Ideal, T1',40.1],['Ideal, T4',157.01],['Noisy, T1',37.6],['Noisy, T4',307.21,'f'],['Limit',1000,'f']],1000,' s'),fl:'Intercept times against the 1,000 s requirement',l:'The first noisy run failed. Guidance is only as good as navigation: compensating the known sensor biases and raising GPS correction weights turned a failure into a full success.'},
+ion:{q:'When ground-test life predictions for an ion source differ from flight, is the vacuum facility or the physics model to blame?',m:['Traced the full charge-exchange erosion chain: chamber pressure → neutral density → CEX rate → back-current → sputtering → grid life.','Phase I: 1,000-sample Latin Hypercube baseline of grid life.','Phase II: one-at-a-time tornado analysis of each input.','Phase III: Sobol variance decomposition with 10,240 Saltelli evaluations.'],k:[['86%','variance from physics'],['13%','variance from facility'],['ΣS₁ 0.992','near-additive model']],f:bars([['C₁ (physics)',8552],['σ_CEX (physics)',5153],['P_ch (facility)',3392,'f'],['T_w (facility)',1679,'f']],8552,' hr'),fl:'Tornado analysis: swing in predicted life from each input',l:'Better sputter-yield data for Mo–Xe is worth far more than better facility gauges; and because the model is near-additive, a cheap surrogate can stand in for it.'},
+h2:{q:'How should a hydrogen-electric aircraft split power between its fuel cell and battery over a mission?',m:['Modeled a PEM fuel cell and a Thevenin battery as a 3-state stiff ODE system, simulated with ode15s over a 30-minute regional mission.','Posed an optimal control problem minimizing hydrogen use and battery stress.','Solved it with direct trapezoidal collocation and fmincon (interior point), against a heuristic baseline.'],k:[['−20%','peak battery current'],['0.555','minimum state of charge'],['30 min','mission profile']],f:bars([['Heuristic peak',84,'f'],['Optimal peak',66],['Heuristic min SOC ×100',13.5,'f'],['Optimal min SOC ×100',55.5]],84,''),fl:'Optimal strategy vs heuristic controller',l:'Optimal control wins by shaping the whole mission, not by reacting step by step: the battery is protected early so it is not drained late.'},
+nox:{q:'Where in a lean premixed gas-turbine combustor does NOₓ form, and how do equivalence ratio and residence time move it?',m:['Built a 5-stage perfectly-stirred-reactor network in Cantera with GRI-Mech 3.0 at 800 K and 20 bar.','Swept equivalence ratio from 0.6 to 1.0 and residence time from 2 to 20 ms.','Tracked NO and NO₂ through every stage to see post-flame oxidation, automated in Python.'],k:[['φ 0.7–0.8','peak NO formation'],['5','reactor stages'],['20 bar','combustor pressure']],f:steps(['Define inlet: methane-air at 800 K, 20 bar','Chain 5 perfectly stirred reactors','Sweep φ 0.6–1.0 and τ 2–20 ms','Extract NO and NO₂ per stage','Plot trends with Matplotlib']),fl:'Simulation workflow',l:'Lean premixed combustion trades NOₓ against stability, and where you sit in the equivalence-ratio window matters as much as how long the gas stays hot.'},
+valk:{q:'How can one launch deploy four imaging satellites into a shared orbit with even spacing, without costly plane changes?',m:['Single launch to a 200 km parking orbit, two-burn upper-stage transfer to a 300 km deployment orbit.','Timed loiters of 1, 3, 6 and 9 revolutions before each finite-burn insertion to the 800 km, 28.5° operational orbit.','Validated every segment with Astrogator differential-corrector targeting in STK.'],k:[['≈266 m/s','spacecraft ΔV'],['4','satellites, one launch'],['800 km','operational orbit']],f:steps(['Launch to 200 km parking orbit','Two-burn transfer to 300 km deployment orbit','Release satellites; loiter 1, 3, 6, 9 revolutions','Finite-burn insertion to 800 km at 28.5°','In-plane phasing achieved, no plane change']),fl:'Deployment sequence',l:'Phasing by waiting is cheaper than phasing by burning: time in the deployment orbit does the spacing work for free.'}
+};
+function openD(id){const p=P.find(x=>x.id===id),d=DET[id];if(!p||!d)return;
+ $('dbody').innerHTML=`<p class="small">${p.w} · ${p.g.join(' · ')}</p><h2 id="dt">${p.t}</h2><p class="lead">${d.q}</p><div class="kf">${d.k.map(x=>`<div><strong>${x[0]}</strong>${x[1]}</div>`).join('')}</div><div class="dg"><div><h3>What I did</h3><ul>${d.m.map(x=>`<li>${x}</li>`).join('')}</ul><h3>What I learned</h3><p>${d.l}</p>${p.r?`<p><a class="btn pri" href="https://github.com/faisalzsayyed/${p.r}">View code and report on GitHub</a></p>`:''}</div><div class="fig"><h3 style="margin-top:0">${d.fl}</h3>${d.f}</div></div>`;
+ $('detail').classList.add('on');document.body.style.overflow='hidden';$('dclose').focus();}
+function closeD(){$('detail').classList.remove('on');document.body.style.overflow='';}
+function route(){const h=location.hash.slice(1);if(h.startsWith('p-'))openD(h.slice(2));else closeD();}
+$('plist').addEventListener('click',e=>{const b=e.target.closest('.more');if(b)location.hash='p-'+b.dataset.id;});
+$('dclose').addEventListener('click',()=>{history.pushState('','',location.pathname+location.search);closeD();document.getElementById('projects').scrollIntoView();});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&$('detail').classList.contains('on'))$('dclose').click();});
+addEventListener('hashchange',route);route();
+
+/* ---------- quadcopter demo ---------- */
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function rngf(seed){let x=seed>>>0;return()=>{x=(x*1664525+1013904223)>>>0;return x/4294967296}}
+function gauss(r){const u=r()||1e-9,v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)}
+function qsim(noise,comp){
+ const r=rngf(7),dt=0.1,T=[[220,60,-0.8,0.6],[-150,240,1.0,-0.4],[-260,-120,0.6,0.9],[180,-230,-0.7,0.5]].map(a=>({p:[a[0],a[1]],v:[a[2],a[3]],tr:[]}));
+ let p=[0,0],v=[0,0],ph=[0,0],vh=[0,0],k=0,t=0;const gb=noise?[14,-9]:[0,0],ab=noise?[0.06,-0.04]:[0,0],sg=noise?4:0,sa=noise?0.15:0,wr=noise?0.05:0.2,wv=noise?0.1:0.3;
+ const res=[],fr=[];
+ while(t<1000&&k<4){const tg=T[k];let a=[0,1].map(i=>0.03*(tg.p[i]-ph[i])+0.35*(tg.v[i]-vh[i]));const n=Math.hypot(a[0],a[1]);if(n>2.5)a=a.map(x=>x*2.5/n);
+  for(const q of T){q.p[0]+=q.v[0]*dt;q.p[1]+=q.v[1]*dt}
+  for(let i=0;i<2;i++){v[i]+=a[i]*dt;p[i]+=v[i]*dt}
+  for(let i=0;i<2;i++){const am=a[i]+ab[i]+sa*gauss(r)-(comp?ab[i]:0),gp=p[i]+gb[i]+sg*gauss(r)-(comp?gb[i]:0),gv=v[i]+(noise?0.3*gauss(r):0);vh[i]+=am*dt;ph[i]+=vh[i]*dt;ph[i]=(1-wr)*ph[i]+wr*gp;vh[i]=(1-wv)*vh[i]+wv*gv}
+  t+=dt;if(Math.round(t*10)%5===0)fr.push({t,p:[...p],ph:[...ph],T:T.map(q=>[...q.p]),k});
+  const de=Math.hypot(tg.p[0]-ph[0],tg.p[1]-ph[1]);if(de<10){res.push({t,tru:Math.hypot(tg.p[0]-p[0],tg.p[1]-p[1])});k++}}
+ fr.push({t,p:[...p],ph:[...ph],T:T.map(q=>[...q.p]),k});return{res,fr,done:k===4};
+}
+const cv=$('qc');let anim=0;
+function qdraw(F,upto){const W=cv.clientWidth,H=cv.clientHeight,dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+ const ink=css('--ink'),fl=css('--fl'),ox=css('--ox'),mu=css('--mute'),sc=Math.min(W,H)/680,X=x=>W/2+x*sc,Y=y=>H/2-y*sc;
+ c.clearRect(0,0,W,H);c.strokeStyle=css('--line');c.lineWidth=1;for(let g=-1000;g<=1000;g+=100){c.beginPath();c.moveTo(X(g),0);c.lineTo(X(g),H);c.stroke();c.beginPath();c.moveTo(0,Y(g));c.lineTo(W,Y(g));c.stroke()}
+ c.fillStyle=mu;c.font='12px Inter,sans-serif';c.fillText('100 m grid',8,H-8);
+ const f=F[Math.min(upto,F.length-1)];
+ c.strokeStyle=fl;c.lineWidth=2;c.beginPath();F.slice(0,upto+1).forEach((q,i)=>i?c.lineTo(X(q.p[0]),Y(q.p[1])):c.moveTo(X(q.p[0]),Y(q.p[1])));c.stroke();
+ f.T.forEach((q,i)=>{c.fillStyle=i<f.k?mu:ox;c.beginPath();c.arc(X(q[0]),Y(q[1]),6,0,7);c.fill();c.fillStyle=ink;c.fillText('T'+(i+1),X(q[0])+9,Y(q[1])+4);if(i===f.k){c.strokeStyle=ox;c.setLineDash([4,4]);c.beginPath();c.arc(X(q[0]),Y(q[1]),10*sc,0,7);c.stroke();c.setLineDash([])}});
+ c.strokeStyle=mu;c.lineWidth=1;c.beginPath();c.arc(X(f.ph[0]),Y(f.ph[1]),7,0,7);c.stroke();
+ c.fillStyle=fl;c.beginPath();c.arc(X(f.p[0]),Y(f.p[1]),6,0,7);c.fill();
+ c.fillStyle=ink;c.fillText('t = '+f.t.toFixed(0)+' s',8,18);c.fillStyle=mu;c.fillText('● true position   ○ filter estimate',8,36);}
+function qrun(){cancelAnimationFrame(anim);const noise=$('qnoise').checked,comp=$('qcomp').checked,R=qsim(noise,comp),F=R.fr;
+ $('qres').innerHTML=R.res.map((x,i)=>{const good=x.tru<=15;return `<div><b>T${i+1}</b><span>${x.t.toFixed(1)} s · true miss ${x.tru.toFixed(1)} m</span><span class="${good?'ok':'bad'}">${good?'hit':'miss'}</span></div>`}).join('');
+ const miss=R.res.filter(x=>x.tru>15).length;
+ $('qnote').textContent=!noise?'Ideal sensors: the estimate equals the truth, so every capture is real.':comp?'Bias compensated: the filter tracks the truth, and all four captures are genuine.':`Uncompensated GPS bias: the filter believes it captured ${R.res.length} targets, but ${miss} were really more than 15 m away. This is the failure I fixed in the real project.`;
+ if(reduce){qdraw(F,F.length-1);return}let i=0;const step=()=>{i=Math.min(F.length-1,i+3);qdraw(F,i);if(i<F.length-1)anim=requestAnimationFrame(step)};step();}
+$('qrun').addEventListener('click',qrun);
+const ro3=new ResizeObserver(()=>{const R=qsim($('qnoise').checked,$('qcomp').checked);qdraw(R.fr,R.fr.length-1)});ro3.observe(cv);
+qrun();
+
+/* ---------- uncertainty explorer ---------- */
+const UN=1000,NM=['Chamber pressure','Wall temperature','CEX cross-section','Sputter coeff. C₁'],FAC=[1,1,0,0];
+const ur=rngf(3),LH=[0,1,2,3].map(()=>{const a=[...Array(UN).keys()].map(i=>(i+ur())/UN);for(let i=UN-1;i>0;i--){const j=Math.floor(ur()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a});
+const fmt=x=>Math.round(x).toLocaleString('en-US');
+function urun(){const w=[0,1,2,3].map(i=>+$('w'+i).value/100);w.forEach((x,i)=>$('v'+i).textContent=Math.round(x*100));
+ const L=[],X=[[],[],[],[]];for(let i=0;i<UN;i++){const f=w.map((h,k)=>1+h*(2*LH[k][i]-1));f.forEach((x,k)=>X[k].push(Math.log(x)));L.push(16791*f[1]/(f[0]*f[2]*f[3]))}
+ const m=L.reduce((a,b)=>a+b)/UN,sd=Math.sqrt(L.reduce((a,b)=>a+(b-m)**2,0)/(UN-1)),S=[...L].sort((a,b)=>a-b);
+ $('um').textContent=fmt(m);$('ucv').textContent=(sd/m*100).toFixed(1)+'%';$('u5').textContent=fmt(S[50]);$('u95').textContent=fmt(S[950]);
+ const lo=Math.min(S[0],12000),hi=Math.max(S[UN-1],24000),nb=36,cnt=Array(nb).fill(0);L.forEach(x=>cnt[Math.min(nb-1,Math.floor((x-lo)/(hi-lo)*nb))]++);const mx=Math.max(...cnt);
+ $('uh').innerHTML=cnt.map(c=>`<span style="height:${c/mx*100}%"></span>`).join('');$('ulo').textContent=fmt(lo);$('uhi').textContent=fmt(hi);
+ const ly=L.map(Math.log),my=ly.reduce((a,b)=>a+b)/UN;let sh=X.map(x=>{const mxx=x.reduce((a,b)=>a+b)/UN;let c=0,vx=0,vy=0;for(let i=0;i<UN;i++){c+=(x[i]-mxx)*(ly[i]-my);vx+=(x[i]-mxx)**2;vy+=(ly[i]-my)**2}return vx&&vy?c*c/(vx*vy):0});
+ $('ub').innerHTML='<p class="small" style="margin:0">Share of variance in log life</p>'+sh.map((x,i)=>`<div><span>${NM[i]}</span><i class="${FAC[i]?'f':''}" style="width:${Math.max(1,x*100)}%"></i><span>${(x*100).toFixed(0)}%</span></div>`).join('');}
+[0,1,2,3].forEach(i=>$('w'+i).addEventListener('input',urun));urun();
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
