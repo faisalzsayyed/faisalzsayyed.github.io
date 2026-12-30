@@ -413,60 +413,83 @@ function urun(){const w=[0,1,2,3].map(i=>+$('w'+i).value/100);w.forEach((x,i)=>$
 {
 if(window.THREE){try{
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const col=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return new THREE.Color(c)};
+/* studio environment for reflections: gradient dome + three soft boxes */
+function studio(ren){const s=new THREE.Scene(),dome=new THREE.Mesh(new THREE.SphereGeometry(50,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,uniforms:{},vertexShader:'varying vec3 p;void main(){p=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 p;void main(){float h=p.y*.5+.5;gl_FragColor=vec4(mix(vec3(.05,.055,.065),vec3(.55,.58,.62),pow(h,1.6)),1.);}'}));s.add(dome);
+ const box=(w,h,x,y,z,c)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);m.lookAt(0,0,0);s.add(m)};
+ box(30,8,0,30,10,0xffffff);box(10,20,-30,8,10,0xd8e4ff);box(10,20,30,4,-10,0xffe2cc);
+ const pm=new THREE.PMREMGenerator(ren);const t=pm.fromScene(s,0.02).texture;pm.dispose();return t}
 function scene3(canvas,opts){
  const ren=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
- const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.1,200);cam.position.set(0,0,opts.dist);
- sc.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(4,6,8);sc.add(d);const d2=new THREE.DirectionalLight(0xff9a6a,0.35);d2.position.set(-6,-2,-4);sc.add(d2);
- const root=new THREE.Group();sc.add(root);const spin=new THREE.Group();root.add(spin);spin.rotation.set(0.35,-0.6,0);
+ ren.outputEncoding=THREE.sRGBEncoding;ren.toneMapping=THREE.ACESFilmicToneMapping;ren.toneMappingExposure=0.95;
+ const sc=new THREE.Scene();const cam=new THREE.PerspectiveCamera(28,1,0.1,200);cam.position.set(0,0,opts.dist);
+ sc.add(new THREE.HemisphereLight(0xe4ecf5,0x1c1a19,0.55));const key=new THREE.DirectionalLight(0xffffff,2.2);key.position.set(4,8,6);sc.add(key);const fill=new THREE.DirectionalLight(0xc8d6ff,0.45);fill.position.set(-5,-2,6);sc.add(fill);const top=new THREE.DirectionalLight(0xffffff,0.8);top.position.set(0,10,-2);sc.add(top);const rim=new THREE.DirectionalLight(0xffb48a,0.9);rim.position.set(-6,1,-5);sc.add(rim);
+ const root=new THREE.Group();sc.add(root);const spin=new THREE.Group();root.add(spin);spin.rotation.set(0.35,-0.5,0);
  let drag=null,auto=!reduce&&opts.auto,visible=true,raf=0;
  canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,spin.rotation.x,spin.rotation.y];auto=false;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;spin.rotation.y=drag[3]+(e.clientX-drag[0])*0.01;spin.rotation.x=Math.max(-1.2,Math.min(1.2,drag[2]+(e.clientY-drag[1])*0.01));if(reduce)draw()});
  const up=()=>drag=null;canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
  function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
  function draw(){ren.render(sc,cam)}
- function loop(t){raf=0;if(!visible)return;if(auto)spin.rotation.y+=0.004;if(opts.tick)opts.tick(t);draw();if(!reduce)raf=requestAnimationFrame(loop)}
+ function loop(t){raf=0;if(!visible)return;if(auto)spin.rotation.y+=0.0035;if(opts.tick)opts.tick(t);draw();if(!reduce)raf=requestAnimationFrame(loop)}
  const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(loop)});io.observe(canvas);
  const ro=new ResizeObserver(size);ro.observe(canvas);
- return{sc,spin,draw,size,fit:L=>{cam.position.z=Math.max(5,L*2.6/Math.max(0.8,cam.aspect*0.9))}};
+ return{sc,spin,draw,size,fit:L=>{cam.position.z=Math.max(5,L*2.9/Math.max(0.8,cam.aspect*0.9))}};
 }
-const M={steel:()=>new THREE.MeshStandardMaterial({color:0xaab4be,metalness:0.75,roughness:0.35,side:THREE.DoubleSide}),
- graph:()=>new THREE.MeshStandardMaterial({color:0x3a3d42,metalness:0.2,roughness:0.6,side:THREE.DoubleSide}),
- grain:()=>new THREE.MeshStandardMaterial({color:0x4a3d30,metalness:0,roughness:0.9,side:THREE.DoubleSide}),
- liner:()=>new THREE.MeshStandardMaterial({color:0xd8c7a0,metalness:0,roughness:0.8,side:THREE.DoubleSide}),
- glow:()=>new THREE.MeshBasicMaterial({color:0xff7a3c,transparent:true,opacity:0.85,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}),
- plume:(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o+0.15,side:THREE.DoubleSide,depthWrite:false})};
+const brush=(()=>{const c=document.createElement('canvas');c.width=512;c.height=64;const x=c.getContext('2d');x.fillStyle='#bfc5cc';x.fillRect(0,0,512,64);for(let i=0;i<900;i++){const y=Math.random()*64,l=Math.random()*0.08;x.fillStyle=`rgba(${Math.random()<.5?'255,255,255':'60,66,74'},${l})`;x.fillRect(0,y,512,0.6+Math.random()*0.8)}const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(2,1);return t})();
+const lin=m=>{m.color.convertSRGBToLinear();return m};
+const M={
+ steel:()=>lin(new THREE.MeshPhysicalMaterial({color:0xffffff,map:brush,metalness:0.45,roughness:0.34,clearcoat:0.5,clearcoatRoughness:0.25,side:THREE.DoubleSide})),
+ dark:()=>lin(new THREE.MeshPhysicalMaterial({color:0x5d646c,metalness:0.5,roughness:0.38,clearcoat:0.3,side:THREE.DoubleSide})),
+ graph:()=>lin(new THREE.MeshStandardMaterial({color:0x2b2d31,metalness:0.15,roughness:0.6,side:THREE.DoubleSide})),
+ grain:()=>lin(new THREE.MeshStandardMaterial({color:0x3a302a,metalness:0,roughness:0.95,side:THREE.DoubleSide})),
+ liner:()=>lin(new THREE.MeshStandardMaterial({color:0xa58c62,metalness:0,roughness:0.85,side:THREE.DoubleSide})),
+ port:L=>new THREE.ShaderMaterial({side:THREE.DoubleSide,transparent:true,depthWrite:false,uniforms:{L:{value:L}},vertexShader:'varying float y;void main(){y=position.y;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform float L;varying float y;void main(){float s=clamp(y/L,0.,1.);vec3 c=mix(vec3(1.,.42,.12),vec3(1.,.78,.45),s);gl_FragColor=vec4(c*(.55+.6*s),.55+.35*s);}'})
+};
 const V=(r,y)=>new THREE.Vector2(r,y);
-function lathe(pts,mat,cut){const w=Math.max(0.0001,cut*Math.PI),g=new THREE.LatheGeometry(pts,72,w/2,2*Math.PI-w);return new THREE.Mesh(g,mat)}
-/* build a motor along +y, nozzle at the top; then the group is turned so the axis is horizontal */
+function lathe(pts,mat,cut,seg){const w=Math.max(0.0001,cut*Math.PI),g=new THREE.LatheGeometry(pts,seg||96,w/2,2*Math.PI-w);g.computeVertexNormals();return new THREE.Mesh(g,mat)}
+/* rounded rectangle profile (r0..r1, y0..y1) with corner fillets */
+function ring(r0,r1,y0,y1,f){const p=[],a=(cx,cy,s,e)=>{for(let i=0;i<=5;i++){const t=s+(e-s)*i/5;p.push(V(cx+f*Math.cos(t),cy+f*Math.sin(t)))}};
+ a(r0+f,y0+f,Math.PI,1.5*Math.PI);a(r1-f,y0+f,1.5*Math.PI,2*Math.PI);a(r1-f,y1-f,0,0.5*Math.PI);a(r0+f,y1-f,0.5*Math.PI,Math.PI);p.push(p[0].clone());return p}
 function motor(o){
- const g=new THREE.Group(),cut=o.cut,L=o.L,Rc=o.Rc,rt=o.rt,re=o.re,wall=0.08;
- const rConv=rt+(Rc-rt),Lc=(Rc-rt)/Math.tan(40*Math.PI/180),Ld=Math.max(0.15,(re-rt)/Math.tan(15*Math.PI/180));
+ const g=new THREE.Group(),cut=o.cut,L=o.L,Rc=o.Rc,rt=o.rt,re=o.re,wall=0.07,Ro=Rc+wall+0.05;
+ const Lc=(Rc-rt)/Math.tan(38*Math.PI/180),Ld=Math.max(0.15,(re-rt)/Math.tan(15*Math.PI/180));
  if(o.body){
-  g.add(lathe([V(0.001,-0.35),V(Rc+wall+0.06,-0.35),V(Rc+wall+0.06,0),V(0.001,0)],M.steel(),cut)); // head-end cap
-  g.add(lathe([V(Rc+wall,0),V(Rc+wall+0.06,0),V(Rc+wall+0.06,L),V(Rc+wall,L)],M.steel(),cut));     // case
-  g.add(lathe([V(Rc,0.02),V(Rc+wall,0.02),V(Rc+wall,L),V(Rc,L)],M.liner(),cut));                  // liner
-  g.add(lathe([V(o.rp,0.05),V(Rc,0.05),V(Rc,L-0.12),V(o.rp,L-0.12)],M.grain(),cut));              // fuel grain
-  const port=lathe([V(0.001,0.05),V(o.rp*0.98,0.05),V(o.rp*0.98,L),V(0.001,L)],M.glow(),cut);port.material.opacity=0.55;g.add(port);
+  g.add(lathe(ring(0.0,Ro+0.12,-0.42,-0.02,0.03),M.steel(),cut));                       // head-end flange
+  g.add(lathe(ring(Rc+wall,Ro,0,L,0.025),M.steel(),cut));                                 // case tube
+  g.add(lathe(ring(Rc,Rc+wall,0.02,L-0.02,0.008),M.liner(),cut));                         // liner
+  g.add(lathe(ring(o.rp,Rc,0.06,L-0.14,0.01),M.grain(),cut));                             // fuel grain
+  const pm=M.port(L);g.add(lathe([V(o.rp*0.995,0.06),V(o.rp*0.995,L)],pm,cut));          // burning port surface
+  const bolt=new THREE.CylinderGeometry(0.045,0.045,0.12,16),bm=M.dark();                  // bolt circle
+  for(let i=0;i<10;i++){const a=(i+0.5)/10*2*Math.PI;if(cut>0.02){const w=cut*Math.PI;let aa=((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);if(aa<w/2||aa>2*Math.PI-w/2)continue}const b=new THREE.Mesh(bolt,bm);b.position.set((Ro+0.05)*Math.sin(a),-0.47,(Ro+0.05)*Math.cos(a));g.add(b)}
+  const feed=new THREE.Mesh(new THREE.CylinderGeometry(0.09,0.09,0.8,24),M.dark());feed.position.y=-0.82;g.add(feed);    // oxidizer feed line
+  const nut=new THREE.Mesh(new THREE.CylinderGeometry(0.16,0.16,0.16,6),M.steel());nut.position.y=-0.5;g.add(nut);
  }
- const y0=o.body?L:0,t=0.09;
- // nozzle: inner contour Rc -> rt (converging) -> re (diverging), outer shell offset by t
- const inner=[V(Rc,y0),V(rt,y0+Lc),V(re,y0+Lc+Ld)],outer=[V(re+t,y0+Lc+Ld),V(Math.max(rt+t*2.2,re*0.75+t),y0+Lc),V(Rc+wall+0.06,y0)];
+ const y0=o.body?L:0,t=0.08;
+ const inner=[V(Rc,y0),V((Rc+rt)/2,y0+Lc*0.45),V(rt*1.08,y0+Lc*0.92),V(rt,y0+Lc),V(rt*1.06,y0+Lc+Ld*0.08),V(re,y0+Lc+Ld)];
+ const outer=[V(re+t*0.6,y0+Lc+Ld),V(re+t*0.6,y0+Lc+Ld-0.04),V(Math.max(rt+t*2.4,re*0.72+t),y0+Lc),V(Ro,y0+Lc*0.35),V(Ro,y0)];
  g.add(lathe([...inner,...outer,V(Rc,y0)],M.graph(),cut));
- const ye=y0+Lc+Ld;g.userData.exit=[re,ye];return g;
+ if(o.body){const sr=new THREE.Mesh(new THREE.TorusGeometry(Ro+0.005,0.03,12,96),M.dark());sr.rotation.x=Math.PI/2;sr.position.y=y0-0.05;g.add(sr)} // retaining ring
+ g.userData.exit=[re,y0+Lc+Ld];return g;
 }
-function plume(re,ye,ratio){const g=new THREE.Group(),n=24,Lp=re*4.2,pts=[],core=[];
- const flare=ratio>1?Math.min(1.4,0.3+0.25*(ratio-1)):-Math.min(0.6,0.75*(1-ratio));
- for(let i=0;i<=n;i++){const s=i/n,r=re*(1+flare*Math.sin(Math.PI*Math.min(1,s*1.6)))*(1-0.9*s**2);pts.push(V(Math.max(0.002,r),ye+s*Lp));core.push(V(Math.max(0.002,r*0.45),ye+s*Lp*0.55))}
- g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,48),M.plume(0xff5a36,0.28)));g.add(new THREE.Mesh(new THREE.LatheGeometry(core,48),M.plume(0xffd9a8,0.45)));g.userData.L=Lp;return g}
+/* soft plume: fades along length and toward its edge; shock diamonds when off-design */
+function plume(re,ye,ratio){const g=new THREE.Group(),n=40,Lp=re*5.2,pts=[];
+ const flare=ratio>1?Math.min(1.2,0.25+0.22*(ratio-1)):-Math.min(0.55,0.7*(1-ratio));
+ for(let i=0;i<=n;i++){const s=i/n,r=re*(1+flare*Math.sin(Math.PI*Math.min(1,s*1.5)))*(1-0.82*s**1.7)+0.002;pts.push(V(r,ye+s*Lp))}
+ const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,uniforms:{y0:{value:ye},L:{value:Lp},t:{value:0}},
+  vertexShader:'varying float s;varying vec3 vn;varying vec3 vv;uniform float y0,L;void main(){s=(position.y-y0)/L;vn=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vv=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',
+  fragmentShader:'varying float s;varying vec3 vn;varying vec3 vv;uniform float t;void main(){float edge=pow(abs(dot(vn,vv)),1.4);float fade=pow(1.-s,1.8)*(0.92+0.08*sin(t*.02+s*30.));vec3 core=vec3(1.,.93,.78),mid=vec3(1.,.58,.22),tail=vec3(.9,.28,.12);vec3 c=s<.35?mix(core,mid,s/.35):mix(mid,tail,(s-.35)/.65);gl_FragColor=vec4(c,clamp(edge*fade*.9,0.,1.));}'});
+ g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,64),mat));g.userData.mat=mat;
+ const off=Math.abs(ratio-1);if(off>0.08){const k=Math.min(4,1+Math.round(off*3)),sp=re*1.25*(ratio>1?1.2:0.85);
+  for(let i=0;i<k;i++){const a=0.85*(1-i/(k+0.6));const dm=new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{a:{value:a}},vertexShader:'varying vec3 vn;varying vec3 vv;void main(){vn=normalize(normalMatrix*normal);vec4 mv=modelViewMatrix*vec4(position,1.);vv=normalize(-mv.xyz);gl_Position=projectionMatrix*mv;}',fragmentShader:'uniform float a;varying vec3 vn;varying vec3 vv;void main(){float e=pow(abs(dot(vn,vv)),3.);gl_FragColor=vec4(1.,.95,.82,e*a);}'});const d=new THREE.Mesh(new THREE.SphereGeometry(1,24,16),dm);d.scale.set(re*0.22*(1-i*0.12),re*0.42,re*0.22*(1-i*0.12));d.position.y=ye+sp*(i+0.8);g.add(d)}}
+ g.userData.L=Lp;return g}
 
 /* ---- hero motor ---- */
 const hc=document.getElementById('hero3d'),hsvg=document.getElementById('motor');
 if(hc){
- let cut=0.5,mesh=null,pl=null;
- const S=scene3(hc,{dist:13,auto:true,tick:t=>{if(pl){const k=1+0.04*Math.sin(t/60);pl.scale.set(k,1+0.03*Math.sin(t/45),k)}}});
- const holder=new THREE.Group();holder.rotation.z=-Math.PI/2;S.spin.add(holder);S.spin.rotation.set(0.45,-0.35,0);
- function build(){holder.clear();mesh=motor({body:true,cut,L:5.2,Rc:0.95,rp:0.32,rt:0.34,re:0.66});const[re,ye]=mesh.userData.exit;pl=plume(re,ye,1.15);const off=-(ye+pl.userData.L*0.6-0.35)/2;mesh.position.y=off;pl.position.y=off;holder.add(mesh);holder.add(pl);S.draw()}
+ let cut=0.5,pl=null;
+ const S=scene3(hc,{dist:12.5,auto:true,tick:t=>{if(pl&&pl.userData.mat)pl.userData.mat.uniforms.t.value=t}});
+ const holder=new THREE.Group();holder.rotation.z=-Math.PI/2;S.spin.add(holder);S.spin.rotation.set(0.42,-0.38,0);
+ function build(){holder.clear();const m=motor({body:true,cut,L:5.0,Rc:0.95,rp:0.34,rt:0.32,re:0.62});const[re,ye]=m.userData.exit;pl=plume(re,ye,1.12);const off=-(ye+pl.userData.L*0.55-0.9)/2;m.position.y=off;pl.position.y=off;holder.add(m);holder.add(pl);S.draw()}
  build();hsvg.style.display='none';hc.style.display='block';document.getElementById('hero3dui').style.display='flex';S.size();
  document.getElementById('hcut').addEventListener('input',e=>{cut=+e.target.value/100;build()});
 }
@@ -475,11 +498,11 @@ if(hc){
 const nc=document.getElementById('noz3d'),nsvg=document.getElementById('nsvg');
 if(nc){
  let st={dt:0.25,eps:3.84,r:0.5},cut=0.5,pl=null;
- const S=scene3(nc,{dist:8,auto:false,tick:t=>{if(pl){const k=1+0.04*Math.sin(t/60);pl.scale.set(k,1,k)}}});
+ const S=scene3(nc,{dist:8,auto:false,tick:t=>{if(pl&&pl.userData.mat)pl.userData.mat.uniforms.t.value=t}});
  S.spin.rotation.set(0.3,-0.45,0);
  const holder=new THREE.Group();holder.rotation.z=-Math.PI/2;S.spin.add(holder);
- function build(){holder.clear();const sc=1.6,rt=st.dt/2*sc*2,re=rt*Math.sqrt(st.eps),Rc=Math.max(rt*2.4,0.55);
-  const m=motor({body:false,cut,Rc,rt,re});const[e,ye]=m.userData.exit;pl=plume(re,ye,st.r);const off=-(ye+pl.userData.L*0.7)/2;m.position.y=off;pl.position.y=off;holder.add(m);holder.add(pl);const span=ye+pl.userData.L*0.7;S.fit(span);S.draw()}
+ function build(){holder.clear();const sc=3.2,rt=st.dt/2*sc,re=rt*Math.sqrt(st.eps),Rc=Math.max(rt*2.4,0.55);
+  const m=motor({body:false,cut,Rc,rt,re});const[e,ye]=m.userData.exit;pl=plume(re,ye,st.r);const span=ye+pl.userData.L*0.75,off=-span/2;m.position.y=off;pl.position.y=off;holder.add(m);holder.add(pl);S.fit(span);S.draw()}
  window.__noz3d=(dt,eps,r)=>{st={dt,eps,r:isFinite(r)?r:2};build()};
  nsvg.style.display='none';nc.style.display='block';document.getElementById('noz3dui').style.display='flex';S.size();
  document.getElementById('ncut').addEventListener('input',e=>{cut=+e.target.value/100;build()});
