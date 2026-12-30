@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Faisal Zohad Sayyed portfolio</title>
-<meta name="claude:search" content="A personal engineering portfolio website for a propulsion and thermal-fluid modeling engineer. Visitors try a live rocket nozzle calculator, a quadcopter interception simulation and an uncertainty explorer, open detailed project pages with links to code, and read about experience and contact details. Dark graphite design with flame-orange accents and a cutaway rocket motor illustration, like a personal portfolio or online resume.">
+<meta name="claude:search" content="A personal engineering portfolio website for a propulsion and thermal-fluid modeling engineer. Visitors try a 3D rocket motor they can rotate and cut open, a live rocket nozzle calculator with a 3D nozzle, a quadcopter interception simulation and an uncertainty explorer, open detailed project pages with links to code, and read about experience and contact details. Dark graphite design with flame-orange accents and a cutaway rocket motor illustration, like a personal portfolio or online resume.">
 <meta name="description" content="Faisal Zohad Sayyed: M.Eng. Aerospace Engineering, Colorado State University. Propulsion, combustion and thermal-fluid modeling calibrated against test data.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -47,6 +47,9 @@ nav a:hover{color:var(--ink)}
 .figs{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px;padding-top:20px;border-top:1px solid var(--line)}
 .figs div{font-size:14px;color:var(--mute)}.figs strong{display:block;font:700 26px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
 #motor{width:100%;height:auto;display:block}
+.m3{position:relative}#hero3d{display:none;width:100%;aspect-ratio:16/10;touch-action:none;cursor:grab}
+.m3ui{display:none;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:14px;color:var(--mute)}
+.m3ui label{display:flex;gap:10px;align-items:center}.m3ui input{accent-color:var(--fl);width:160px;min-height:32px}
 #motor text{font:500 13px Inter,sans-serif;fill:var(--mute)}
 .plume{transform-origin:640px 175px;animation:flick 0.18s infinite alternate}
 @keyframes flick{to{transform:scaleX(.93) scaleY(1.04)}}
@@ -60,6 +63,7 @@ nav a:hover{color:var(--ink)}
 <div class="cta"><a class="btn pri" href="#nozzle">Try the nozzle calculator</a><a class="btn" href="resume.pdf">Résumé (PDF)</a><a class="btn" href="https://www.linkedin.com/in/faisalzsayyed/">LinkedIn</a></div>
 <div class="figs"><div><strong>R² 0.944</strong>nozzle model vs NASA data</div><div><strong>4 of 4</strong>targets intercepted, GN&amp;C</div><div><strong>≈266 m/s</strong>ΔV per satellite, STK</div></div>
 </div>
+<div class="m3"><canvas id="hero3d" aria-label="3D rocket motor you can drag to rotate"></canvas><div class="m3ui" id="hero3dui"><span>Drag to rotate</span><label for="hcut">Cut open<input type="range" id="hcut" min="0" max="100" value="50"></label></div></div>
 <svg id="motor" viewBox="0 0 760 330" role="img" aria-label="Cutaway drawing of a rocket motor firing on a test stand">
 <defs>
 <linearGradient id="steel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#c9d2da"/><stop offset=".45" stop-color="#8994a0"/><stop offset="1" stop-color="#4a545e"/></linearGradient>
@@ -121,6 +125,7 @@ nav a:hover{color:var(--ink)}
 .out div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;font-size:14px;color:var(--mute)}
 .out strong{display:block;font:700 28px "Space Grotesk",Inter,sans-serif;color:var(--ink)}
 #nsvg{width:100%;height:200px;display:block;margin:14px 0}
+#noz3d{display:none;width:100%;height:260px;margin:10px 0 4px;touch-action:none;cursor:grab}
 #regime{font-weight:600}
 .small{font-size:13px;color:var(--mute)}
 #reset{min-height:44px;padding:0 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;justify-self:start}
@@ -132,6 +137,7 @@ nav a:hover{color:var(--ink)}
 <div class="nz">
 <div class="inputs" id="nin"></div>
 <div>
+<canvas id="noz3d" aria-label="3D nozzle that reshapes with the inputs; drag to rotate"></canvas><div class="m3ui" id="noz3dui"><span>Drag to rotate · plume shows the expansion state</span><label for="ncut">Cut open<input type="range" id="ncut" min="0" max="100" value="50"></label></div>
 <svg id="nsvg" aria-label="Nozzle contour scaled to the chosen throat and exit"></svg>
 <div class="out">
 <div><strong id="oF">–</strong>thrust (lbf)</div>
@@ -317,8 +323,9 @@ function calc(){
  const md=pc*At/(cs*3.28084)*32.174;
  $('oF').textContent=Fth.toFixed(2);$('oI').textContent=isp.toFixed(0);$('oCF').textContent=cf.toFixed(3);$('oM').textContent=M.toFixed(2);$('oPe').textContent=pe.toFixed(1);$('oMd').textContent=md.toFixed(4);
  const r=pe/pa;$('regime').textContent=pa===0?'Vacuum: the nozzle is always under-expanded, so more area ratio keeps adding thrust.':Math.abs(r-1)<0.05?'Near-optimal expansion: exit pressure matches ambient.':r<1?(r<0.4?'Strongly over-expanded: flow separation inside the nozzle is likely, so real thrust would differ from this ideal value.':'Over-expanded: exit pressure is below ambient, so a smaller area ratio would give more thrust here.'):'Under-expanded: exit pressure is above ambient, so a larger area ratio would recover more thrust.';
- drawNoz(dt,eps,r);
+ drawNoz(dt,eps,r);window.__noz3d&&window.__noz3d(dt,eps,pa===0?3:r);
 }
+window.__calc=calc;
 function drawNoz(dt,eps,r){const s=$('nsvg'),W=s.clientWidth,H=s.clientHeight,cy=H/2,de=dt*Math.sqrt(eps),sc=Math.min((H*0.42)/(Math.max(de,0.6)/2*2.2),220);
  const rc=0.6*sc*1.1,rt=dt/2*sc,re=de/2*sc,x0=W*0.18,xt=W*0.42,xe=Math.min(W-10,xt+Math.max(60,(re-rt)/Math.tan(15*Math.PI/180)));
  const up=`M10 ${cy-rc} L${x0} ${cy-rc} C${xt-30} ${cy-rc} ${xt-20} ${cy-rt} ${xt} ${cy-rt} L${xe} ${cy-re}`,dn=`M10 ${cy+rc} L${x0} ${cy+rc} C${xt-30} ${cy+rc} ${xt-20} ${cy+rt} ${xt} ${cy+rt} L${xe} ${cy+re}`;
@@ -399,6 +406,86 @@ function urun(){const w=[0,1,2,3].map(i=>+$('w'+i).value/100);w.forEach((x,i)=>$
  const ly=L.map(Math.log),my=ly.reduce((a,b)=>a+b)/UN;let sh=X.map(x=>{const mxx=x.reduce((a,b)=>a+b)/UN;let c=0,vx=0,vy=0;for(let i=0;i<UN;i++){c+=(x[i]-mxx)*(ly[i]-my);vx+=(x[i]-mxx)**2;vy+=(ly[i]-my)**2}return vx&&vy?c*c/(vx*vy):0});
  $('ub').innerHTML='<p class="small" style="margin:0">Share of variance in log life</p>'+sh.map((x,i)=>`<div><span>${NM[i]}</span><i class="${FAC[i]?'f':''}" style="width:${Math.max(1,x*100)}%"></i><span>${(x*100).toFixed(0)}%</span></div>`).join('');}
 [0,1,2,3].forEach(i=>$('w'+i).addEventListener('input',urun));urun();
+}
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+if(window.THREE){try{
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const col=n=>{const e=document.createElement('i');e.style.color=`var(${n})`;document.body.appendChild(e);const c=getComputedStyle(e).color;e.remove();return new THREE.Color(c)};
+function scene3(canvas,opts){
+ const ren=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});ren.setPixelRatio(Math.min(devicePixelRatio||1,2));
+ const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1,0.1,200);cam.position.set(0,0,opts.dist);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x334455,0.9));const d=new THREE.DirectionalLight(0xffffff,0.9);d.position.set(4,6,8);sc.add(d);const d2=new THREE.DirectionalLight(0xff9a6a,0.35);d2.position.set(-6,-2,-4);sc.add(d2);
+ const root=new THREE.Group();sc.add(root);const spin=new THREE.Group();root.add(spin);spin.rotation.set(0.35,-0.6,0);
+ let drag=null,auto=!reduce&&opts.auto,visible=true,raf=0;
+ canvas.addEventListener('pointerdown',e=>{drag=[e.clientX,e.clientY,spin.rotation.x,spin.rotation.y];auto=false;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;spin.rotation.y=drag[3]+(e.clientX-drag[0])*0.01;spin.rotation.x=Math.max(-1.2,Math.min(1.2,drag[2]+(e.clientY-drag[1])*0.01));if(reduce)draw()});
+ const up=()=>drag=null;canvas.addEventListener('pointerup',up);canvas.addEventListener('pointercancel',up);
+ function size(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;ren.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();draw()}
+ function draw(){ren.render(sc,cam)}
+ function loop(t){raf=0;if(!visible)return;if(auto)spin.rotation.y+=0.004;if(opts.tick)opts.tick(t);draw();if(!reduce)raf=requestAnimationFrame(loop)}
+ const io=new IntersectionObserver(es=>{visible=es[0].isIntersecting;if(visible&&!raf)raf=requestAnimationFrame(loop)});io.observe(canvas);
+ const ro=new ResizeObserver(size);ro.observe(canvas);
+ return{sc,spin,draw,size,fit:L=>{cam.position.z=Math.max(5,L*2.6/Math.max(0.8,cam.aspect*0.9))}};
+}
+const M={steel:()=>new THREE.MeshStandardMaterial({color:0xaab4be,metalness:0.75,roughness:0.35,side:THREE.DoubleSide}),
+ graph:()=>new THREE.MeshStandardMaterial({color:0x3a3d42,metalness:0.2,roughness:0.6,side:THREE.DoubleSide}),
+ grain:()=>new THREE.MeshStandardMaterial({color:0x4a3d30,metalness:0,roughness:0.9,side:THREE.DoubleSide}),
+ liner:()=>new THREE.MeshStandardMaterial({color:0xd8c7a0,metalness:0,roughness:0.8,side:THREE.DoubleSide}),
+ glow:()=>new THREE.MeshBasicMaterial({color:0xff7a3c,transparent:true,opacity:0.85,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,depthWrite:false}),
+ plume:(c,o)=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o+0.15,side:THREE.DoubleSide,depthWrite:false})};
+const V=(r,y)=>new THREE.Vector2(r,y);
+function lathe(pts,mat,cut){const w=Math.max(0.0001,cut*Math.PI),g=new THREE.LatheGeometry(pts,72,w/2,2*Math.PI-w);return new THREE.Mesh(g,mat)}
+/* build a motor along +y, nozzle at the top; then the group is turned so the axis is horizontal */
+function motor(o){
+ const g=new THREE.Group(),cut=o.cut,L=o.L,Rc=o.Rc,rt=o.rt,re=o.re,wall=0.08;
+ const rConv=rt+(Rc-rt),Lc=(Rc-rt)/Math.tan(40*Math.PI/180),Ld=Math.max(0.15,(re-rt)/Math.tan(15*Math.PI/180));
+ if(o.body){
+  g.add(lathe([V(0.001,-0.35),V(Rc+wall+0.06,-0.35),V(Rc+wall+0.06,0),V(0.001,0)],M.steel(),cut)); // head-end cap
+  g.add(lathe([V(Rc+wall,0),V(Rc+wall+0.06,0),V(Rc+wall+0.06,L),V(Rc+wall,L)],M.steel(),cut));     // case
+  g.add(lathe([V(Rc,0.02),V(Rc+wall,0.02),V(Rc+wall,L),V(Rc,L)],M.liner(),cut));                  // liner
+  g.add(lathe([V(o.rp,0.05),V(Rc,0.05),V(Rc,L-0.12),V(o.rp,L-0.12)],M.grain(),cut));              // fuel grain
+  const port=lathe([V(0.001,0.05),V(o.rp*0.98,0.05),V(o.rp*0.98,L),V(0.001,L)],M.glow(),cut);port.material.opacity=0.55;g.add(port);
+ }
+ const y0=o.body?L:0,t=0.09;
+ // nozzle: inner contour Rc -> rt (converging) -> re (diverging), outer shell offset by t
+ const inner=[V(Rc,y0),V(rt,y0+Lc),V(re,y0+Lc+Ld)],outer=[V(re+t,y0+Lc+Ld),V(Math.max(rt+t*2.2,re*0.75+t),y0+Lc),V(Rc+wall+0.06,y0)];
+ g.add(lathe([...inner,...outer,V(Rc,y0)],M.graph(),cut));
+ const ye=y0+Lc+Ld;g.userData.exit=[re,ye];return g;
+}
+function plume(re,ye,ratio){const g=new THREE.Group(),n=24,Lp=re*4.2,pts=[],core=[];
+ const flare=ratio>1?Math.min(1.4,0.3+0.25*(ratio-1)):-Math.min(0.6,0.75*(1-ratio));
+ for(let i=0;i<=n;i++){const s=i/n,r=re*(1+flare*Math.sin(Math.PI*Math.min(1,s*1.6)))*(1-0.9*s**2);pts.push(V(Math.max(0.002,r),ye+s*Lp));core.push(V(Math.max(0.002,r*0.45),ye+s*Lp*0.55))}
+ g.add(new THREE.Mesh(new THREE.LatheGeometry(pts,48),M.plume(0xff5a36,0.28)));g.add(new THREE.Mesh(new THREE.LatheGeometry(core,48),M.plume(0xffd9a8,0.45)));g.userData.L=Lp;return g}
+
+/* ---- hero motor ---- */
+const hc=document.getElementById('hero3d'),hsvg=document.getElementById('motor');
+if(hc){
+ let cut=0.5,mesh=null,pl=null;
+ const S=scene3(hc,{dist:13,auto:true,tick:t=>{if(pl){const k=1+0.04*Math.sin(t/60);pl.scale.set(k,1+0.03*Math.sin(t/45),k)}}});
+ const holder=new THREE.Group();holder.rotation.z=-Math.PI/2;S.spin.add(holder);S.spin.rotation.set(0.45,-0.35,0);
+ function build(){holder.clear();mesh=motor({body:true,cut,L:5.2,Rc:0.95,rp:0.32,rt:0.34,re:0.66});const[re,ye]=mesh.userData.exit;pl=plume(re,ye,1.15);const off=-(ye+pl.userData.L*0.6-0.35)/2;mesh.position.y=off;pl.position.y=off;holder.add(mesh);holder.add(pl);S.draw()}
+ build();hsvg.style.display='none';hc.style.display='block';document.getElementById('hero3dui').style.display='flex';S.size();
+ document.getElementById('hcut').addEventListener('input',e=>{cut=+e.target.value/100;build()});
+}
+
+/* ---- nozzle calculator 3D ---- */
+const nc=document.getElementById('noz3d'),nsvg=document.getElementById('nsvg');
+if(nc){
+ let st={dt:0.25,eps:3.84,r:0.5},cut=0.5,pl=null;
+ const S=scene3(nc,{dist:8,auto:false,tick:t=>{if(pl){const k=1+0.04*Math.sin(t/60);pl.scale.set(k,1,k)}}});
+ S.spin.rotation.set(0.3,-0.45,0);
+ const holder=new THREE.Group();holder.rotation.z=-Math.PI/2;S.spin.add(holder);
+ function build(){holder.clear();const sc=1.6,rt=st.dt/2*sc*2,re=rt*Math.sqrt(st.eps),Rc=Math.max(rt*2.4,0.55);
+  const m=motor({body:false,cut,Rc,rt,re});const[e,ye]=m.userData.exit;pl=plume(re,ye,st.r);const off=-(ye+pl.userData.L*0.7)/2;m.position.y=off;pl.position.y=off;holder.add(m);holder.add(pl);const span=ye+pl.userData.L*0.7;S.fit(span);S.draw()}
+ window.__noz3d=(dt,eps,r)=>{st={dt,eps,r:isFinite(r)?r:2};build()};
+ nsvg.style.display='none';nc.style.display='block';document.getElementById('noz3dui').style.display='flex';S.size();
+ document.getElementById('ncut').addEventListener('input',e=>{cut=+e.target.value/100;build()});
+ if(window.__calc)window.__calc();
+}
+}catch(err){console.warn('3D view unavailable',err)}}
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
